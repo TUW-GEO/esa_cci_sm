@@ -62,8 +62,10 @@ After installing this package via pip, you have access to the command line tool 
 to CF conform time series. We use an Orthogonal multidimensional array representation
 as implemented in the `pynetCF <https://github.com/TUW-GEO/pynetcf>`_ python library.
 
-Note that we assume that the downloaded images are stored in yearly subfolders
-like
+Pass the directory containing the yearly subfolders, as shown below.
+If you downloaded a single year, you can also pass the directory containing
+the NetCDF images directly (for example, ``/tmp/img/2023``). If both layouts
+are present, the yearly subfolders take precedence.
 
 .. code-block::
 
