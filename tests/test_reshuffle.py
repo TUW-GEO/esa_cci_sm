@@ -4,11 +4,30 @@ import tempfile
 import numpy as np
 import numpy.testing as nptest
 
+from esa_cci_sm.grid import CCILandGrid
 from esa_cci_sm.reshuffle import main
 from esa_cci_sm.interface import CCITs
 
 from netCDF4 import Dataset
 
+
+
+def test_reshuffle_year_directory(tmp_path, monkeypatch):
+    """Read the two sample images directly from their year directory."""
+    inpath = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "esa_cci_sm-test-data", "esa_cci_sm_dailyImages",
+                          "v05.2", "combined", "2016")
+
+    # Only write the cell containing the reference point for this test.
+    grid = CCILandGrid().subgrid_from_cells([31])
+    monkeypatch.setattr("esa_cci_sm.reshuffle.CCILandGrid", lambda: grid)
+    main([inpath, str(tmp_path), "2016-06-07", "2016-06-08",
+          "--parameters", "sm", "--land_points", "True"])
+
+    with CCITs(str(tmp_path), parameters=["sm"]) as ds:
+        sm = ds.read(914400)["sm"]
+    assert list(sm.index.strftime("%Y-%m-%d")) == ["2016-06-07", "2016-06-08"]
+    nptest.assert_allclose(sm.values, [0.178790, 0.160327], rtol=1e-5)
 
 
 def test_reshuffle_v052():

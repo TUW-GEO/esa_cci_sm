@@ -4,7 +4,7 @@ Changelog
 
 Unreleased changes (master)
 ===========================
--
+- Allow image reading and reshuffling directly from a directory of NetCDF files.
 
 Version v0.6.0
 ==============

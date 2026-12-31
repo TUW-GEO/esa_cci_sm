@@ -24,6 +24,7 @@ import warnings
 
 import numpy as np
 import os
+import re
 
 from pygeobase.io_base import ImageBase, MultiTemporalImageBase
 from pygeobase.object_base import Image
@@ -144,6 +145,21 @@ class CCI_SM_025Img(ImageBase):
     def close(self):
         pass
 
+
+def _image_subpath(data_path):
+    """Prefer the usual yearly layout, but also accept a directory of images."""
+    flat = False
+    if os.path.isdir(data_path):
+        with os.scandir(data_path) as entries:
+            for entry in entries:
+                name = entry.name
+                if len(name) == 4 and name.isdigit() and entry.is_dir():
+                    return ['%Y']
+                if re.search(r'-\d{14}-fv.*\.nc$', name) and entry.is_file():
+                    flat = True
+    return None if flat else ['%Y']
+
+
 class CCI_SM_025Ds(MultiTemporalImageBase):
     """
     Class for reading ESA CCI SM images in nc format.
@@ -151,7 +167,7 @@ class CCI_SM_025Ds(MultiTemporalImageBase):
     Parameters
     ----------
     data_path : string
-        Path to the nc image files
+        Directory containing yearly subfolders or the nc image files directly.
     parameter : string or list, optional (default: 'sm')
         One or list of parameters to read, see ESA CCI SM documentation
         for more information
@@ -166,7 +182,7 @@ class CCI_SM_025Ds(MultiTemporalImageBase):
                        'subgrid': subgrid,
                        'array_1D': array_1D}
         self.freq_h = freq_h
-        sub_path = ['%Y']
+        sub_path = _image_subpath(data_path)
         filename_templ = "*-{datetime}-fv*.nc"
         super(CCI_SM_025Ds, self).__init__(data_path, CCI_SM_025Img,
                                                   fname_templ=filename_templ,
